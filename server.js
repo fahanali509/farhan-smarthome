@@ -10,7 +10,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '.')));
 
 const DEVICE_KEY = process.env.DEVICE_KEY || 'farhan1234';
-let states = [false, false, false, false, false, false, false, false];
+let states = [false, false, false, false, false, false, false, false, false, false, false];
 let lastEspSeen = 0;
 
 function authOk(key) {
@@ -28,14 +28,25 @@ app.post('/api/toggle', (req, res) => {
   if (!authOk(key)) return res.status(401).json({ error: 'Invalid key' });
   if (id >= 0 && id < states.length) {
     states[id] = !!state;
+    // Safety interlock for Lift UP (9) and Lift DOWN (10)
+    if (id === 9 && states[9]) states[10] = false;
+    if (id === 10 && states[10]) states[9] = false;
   }
+  res.json({ ok: true, states });
+});
+
+app.post('/api/lift-stop', (req, res) => {
+  const { key } = req.body || {};
+  if (!authOk(key)) return res.status(401).json({ error: 'Invalid key' });
+  states[9] = false;
+  states[10] = false;
   res.json({ ok: true, states });
 });
 
 app.post('/api/all', (req, res) => {
   const { key, state } = req.body || {};
   if (!authOk(key)) return res.status(401).json({ error: 'Invalid key' });
-  states = states.map(() => !!state);
+  states = states.map((_, idx) => (idx >= 9 ? false : !!state));
   res.json({ ok: true, states });
 });
 

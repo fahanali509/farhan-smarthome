@@ -6,7 +6,10 @@ const DEFAULT_CHANNELS = [
   { id: 4, name: 'Fan 1', icon: '🌀', room: 'Bedroom', state: false },
   { id: 5, name: 'Fan 2', icon: '🌀', room: 'Lounge', state: false },
   { id: 6, name: 'Socket 1', icon: '🔌', room: 'Power', state: false },
-  { id: 7, name: 'Socket 2', icon: '🔌', room: 'Power', state: false }
+  { id: 7, name: 'Socket 2', icon: '🔌', room: 'Power', state: false },
+  { id: 8, name: 'AC Control', icon: '❄️', room: 'Air Conditioner', state: false },
+  { id: 9, name: 'Lift UP', icon: '⬆️', room: 'Lift Control', state: false },
+  { id: 10, name: 'Lift DOWN', icon: '⬇️', room: 'Lift Control', state: false }
 ];
 
 let serverUrl = localStorage.getItem('fe_server_url') || (location.protocol.startsWith('http') ? location.origin : '');
@@ -15,7 +18,11 @@ let channels = structuredClone(DEFAULT_CHANNELS);
 
 function renderGrid() {
   const grid = document.getElementById('switchGrid');
-  grid.innerHTML = channels.map(ch => `
+  const mainChannels = channels.filter(ch => ch.id <= 8);
+  const up = channels[9];
+  const down = channels[10];
+
+  grid.innerHTML = mainChannels.map(ch => `
     <div class="switch-card ${ch.state ? 'active' : ''}" onclick="toggleChannel(${ch.id})">
       <div class="sw-top">
         <div class="sw-icon">${ch.icon}</div>
@@ -26,7 +33,19 @@ function renderGrid() {
         <div class="sw-sub">${ch.room}</div>
       </div>
     </div>
-  `).join('');
+  `).join('') + `
+    <div class="lift-card" style="grid-column:1/-1;">
+      <div class="lift-head">
+        <span>🛗 <strong>Lift Control</strong></span>
+        <span class="sw-pill ${up.state || down.state ? 'on' : ''}">${up.state ? 'GOING UP' : down.state ? 'GOING DOWN' : 'STOPPED'}</span>
+      </div>
+      <div class="lift-btns">
+        <button class="lift-btn up ${up.state ? 'active' : ''}" onclick="toggleChannel(9)">⬆️<small>Lift UP</small></button>
+        <button class="lift-btn stop ${(!up.state && !down.state) ? 'active' : ''}" onclick="stopLift()">🛑<small>Lift STOP</small></button>
+        <button class="lift-btn down ${down.state ? 'active' : ''}" onclick="toggleChannel(10)">⬇️<small>Lift DOWN</small></button>
+      </div>
+    </div>
+  `;
 }
 
 async function fetchState() {
@@ -52,14 +71,32 @@ async function fetchState() {
 }
 
 async function toggleChannel(id) {
-  channels[id].state = !channels[id].state;
+  const nextState = !channels[id].state;
+  channels[id].state = nextState;
+  // Safety interlock: Lift UP (9) and Lift DOWN (10) cannot be ON at the same time
+  if (id === 9 && nextState) channels[10].state = false;
+  if (id === 10 && nextState) channels[9].state = false;
   renderGrid();
   if (!serverUrl) return;
   try {
     await fetch(`${serverUrl}/api/toggle`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: deviceKey, id, state: channels[id].state })
+      body: JSON.stringify({ key: deviceKey, id, state: nextState })
+    });
+  } catch {}
+}
+
+async function stopLift() {
+  channels[9].state = false;
+  channels[10].state = false;
+  renderGrid();
+  if (!serverUrl) return;
+  try {
+    await fetch(`${serverUrl}/api/lift-stop`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: deviceKey })
     });
   } catch {}
 }

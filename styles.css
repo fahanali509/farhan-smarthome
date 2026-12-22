@@ -98,3 +98,41 @@ body {
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .btn-cancel { background: #334155; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
 .btn-save { background: #2563eb; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+.lift-card {
+  background: rgba(30, 41, 59, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 18px;
+  padding: 16px;
+}
+.lift-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+.lift-head .sw-pill.on { background: #3b82f6; color: #fff; }
+.lift-btns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.lift-btn {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.7);
+  color: #fff;
+  border-radius: 14px;
+  padding: 12px 6px;
+  font-size: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.lift-btn small { font-size: 12px; font-weight: 700; }
+.lift-btn.up.active { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; }
+.lift-btn.stop.active { background: linear-gradient(135deg, #dc2626, #b91c1c); border-color: #f87171; }
+.lift-btn.down.active { background: linear-gradient(135deg, #2563eb, #1d4ed8); border-color: #60a5fa; }
