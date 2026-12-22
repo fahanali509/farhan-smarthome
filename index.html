@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Farhan Electronics — Smart Home</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">FE</div>
+        <div>
+          <h1>Farhan Electronics</h1>
+          <p>Smart Home Control</p>
+        </div>
+      </div>
+      <div class="status-wrap">
+        <span id="connBadge" class="badge offline">● Offline</span>
+        <button class="icon-btn" onclick="openSettings()" title="Server / Wi-Fi Settings">⚙️</button>
+      </div>
+    </header>
+
+    <div class="master-bar">
+      <button class="master-btn on" onclick="setAll(true)">⚡ All ON</button>
+      <button class="master-btn off" onclick="setAll(false)">⏻ All OFF</button>
+    </div>
+
+    <main id="switchGrid" class="switch-grid"></main>
+
+    <footer class="footer">
+      Farhan Electronics • ESP32 Smart Home &amp; Google Assistant Ready
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-box">
+      <h3>Connection Settings</h3>
+      <label>Render Cloud URL or ESP32 Local IP</label>
+      <input type="text" id="serverUrlInput" placeholder="https://farhan-smarthome.onrender.com or http://192.168.1.50" />
+      <label>Device Secret Key</label>
+      <input type="text" id="deviceKeyInput" placeholder="farhan1234" />
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+        <button class="btn-save" onclick="saveSettings()">Save &amp; Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
