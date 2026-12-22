@@ -22,18 +22,7 @@ function renderGrid() {
   const up = channels[9];
   const down = channels[10];
 
-  grid.innerHTML = mainChannels.map(ch => `
-    <div class="switch-card ${ch.state ? 'active' : ''}" onclick="toggleChannel(${ch.id})">
-      <div class="sw-top">
-        <div class="sw-icon">${ch.icon}</div>
-        <span class="sw-pill">${ch.state ? 'ON' : 'OFF'}</span>
-      </div>
-      <div>
-        <div class="sw-name">${ch.name}</div>
-        <div class="sw-sub">${ch.room}</div>
-      </div>
-    </div>
-  `).join('') + `
+  grid.innerHTML = `
     <div class="lift-card" style="grid-column:1/-1;">
       <div class="lift-head">
         <span>🛗 <strong>Lift Control</strong></span>
@@ -45,7 +34,18 @@ function renderGrid() {
         <button class="lift-btn down ${down.state ? 'active' : ''}" onclick="toggleChannel(10)">⬇️<small>Lift DOWN</small></button>
       </div>
     </div>
-  `;
+  ` + mainChannels.map(ch => `
+    <div class="switch-card ${ch.state ? 'active' : ''}" onclick="toggleChannel(${ch.id})">
+      <div class="sw-top">
+        <div class="sw-icon">${ch.icon}</div>
+        <span class="sw-pill">${ch.state ? 'ON' : 'OFF'}</span>
+      </div>
+      <div>
+        <div class="sw-name">${ch.name}</div>
+        <div class="sw-sub">${ch.room}</div>
+      </div>
+    </div>
+  `).join('');
 }
 
 async function fetchState() {
